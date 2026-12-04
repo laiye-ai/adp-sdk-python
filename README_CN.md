@@ -2,21 +2,17 @@
 
 [English](README.md) · **简体中文**
 
-使用 Python 调用 ADP OpenAPI，并将解析、抽取结果接入 `adp-viewer-js` 查看组件。业务代码可以独立使用 SDK；需要可视化时，再把同一个客户端接到 `/adp-sdk` 查看接口。
-
-当前封装 36 个操作，覆盖文档处理、应用管理、人机协同、Webhook、账号查询和文件上传。PyPI 包名为 `laiye-adp-sdk`。
+使用来也 ADP Python SDK 解析文档、抽取字段，以及管理应用、人机协同任务和 Webhook。
 
 ## 环境与安装
 
-需要 Python 3.10 或更高版本。SDK 运行时使用 Python 标准库，无第三方运行依赖。
-
-从 PyPI 安装 SDK。
+需要 Python 3.10 或以上版本，运行时仅使用标准库。
 
 ```sh
 python -m pip install laiye-adp-sdk
 ```
 
-开发时可使用 `python -m pip install -e .`。安装后的导入名为 `adp_sdk`。
+安装后使用 `adp_sdk` 导入。
 
 ## 配置 API Key 与区域
 
@@ -37,9 +33,7 @@ export ADP_API_KEY="你的 API Key"
 ```python
 from adp_sdk import ADPClient
 
-adp = ADPClient(region="cn", tenant="laiye", timeout=120)
-# 全球区：ADPClient(region="global")
-# 也可显式传入：ADPClient(api_key="你的 API Key", region="cn")
+adp = ADPClient(region="cn")  # 全球区 Key 使用 "global"。
 ```
 
 | 参数 | 默认值与行为 |
@@ -50,9 +44,7 @@ adp = ADPClient(region="cn", tenant="laiye", timeout=120)
 | `base_url` | 按区域选择服务域名；可显式指定 HTTP(S) origin，例如 `http://127.0.0.1:8000`，不包含 API 路径 |
 | `language` | 中国区默认 `zh-CN`，全球区默认 `en-US` |
 | `timeout` | 单次 HTTP 请求超时秒数，默认 `120` |
-| `ssl_context`、`opener` | 可注入标准库 TLS 上下文或 HTTP 客户端；一般接入无需设置 |
-
-客户端通过 `X-API-KEY` 请求 ADP，不读取 CLI 的配置文件或本地凭据文件。
+| `ssl_context`、`opener` | 可选，自定义 TLS 上下文和 HTTP 客户端。 |
 
 ## 快速开始
 
@@ -163,18 +155,16 @@ if task["data"]["task_state"] == 2:
 ### 应用管理与其他业务能力
 
 ```python
-# 可用于实现业务系统自己的应用列表，与查看组件共存。
 apps = adp.applications.list(ai_function=1425, app_type=1, limit=20)
 config = adp.applications.config("YOUR_APP_ID")
 
-# 其他独立能力。
 payment = adp.account.payment()
 events = adp.webhooks.events()
 ```
 
 ## 公开方法清单
 
-除下表列出的标识参数外，`**payload` 和 `**query` 均按 OpenAPI 原字段名传递；SDK 不替调用方补充应用 ID、计价或业务默认选项。返回值为保留 OpenAPI 响应外层结构的 `dict`。
+`**payload` 和 `**query` 使用 OpenAPI 字段名。OpenAPI 调用以 `dict` 返回 JSON 响应。
 
 | 分组 | 方法 | 用途 |
 | --- | --- | --- |
@@ -202,7 +192,7 @@ events = adp.webhooks.events()
 
 ## 原始响应、用量与错误
 
-SDK 不重组业务响应，也不补 0 或估算费用。对于返回 `data.usage` 的接口，可以直接读取：
+从文档处理响应中读取用量。
 
 ```python
 data = result.get("data")
@@ -216,7 +206,7 @@ if usage is not None:
     print(usage.get("billing_breakdown"))
 ```
 
-用量的范围和口径以接口响应为准；已记录积分不等于最终实扣，最终以账单为准。未返回 `usage` 或缺少某个分项时，保留缺失状态。查看结果是展示适配数据，原始用量应从业务接口保存或返回的原始响应读取。
+用量字段可能缺失，表示服务未返回该项。最终扣费以账单为准。
 
 ```python
 from adp_sdk import ADPError
@@ -229,11 +219,11 @@ except ADPError as error:
     # error.response 保存原始错误响应，请按业务需要处理。
 ```
 
-SDK 会将 HTTP 失败或非成功业务 `code` 转为 `ADPError`，不自动重试。HTTP 与 `code` 成功后，调用方仍需检查 `data`、任务 `status` 和所需业务字段；任务尚未完成或业务结果为空，不应视为已成功。凭据或区域错误先核对配置，积分不足按服务提示处理，避免原样反复提交消耗型请求。
+HTTP 错误或业务失败会抛出 `ADPError`。异步任务应使用原任务 ID 查询状态，由调用方控制重试。
 
 ## 与 adp-viewer-js 搭配使用
 
-连接方式为：浏览器 `adp-viewer-js` → 业务系统同源 `/adp-sdk` → Python `ViewerHandler` → 已有结果或原任务查询。浏览器使用业务系统登录会话，不持有 ADP API Key；业务系统仍可独立调用 SDK 完成应用列表、提交文档或其他任务。
+浏览器使用业务系统的登录会话访问同源 `/adp-sdk`。服务端的 `ViewerHandler` 读取已保存的结果或查询原 ADP 任务。
 
 ### 1. 创建客户端和查看适配器
 
@@ -353,7 +343,7 @@ ref = store.register_task(
 </script>
 ```
 
-`adp-viewer-js` 是前端包名，注册的 HTML 元素是 `<adp-document-viewer>`。组件支持分页连续阅读、Markdown 与字段双向定位、滚轮缩放、主题颜色、工具栏插槽和公开翻页方法。完整方法、事件、颜色变量和自定义按钮示例见 `adp-viewer-js/README.md`。
+翻页、缩放、事件和工具栏定制见 `adp-viewer-js` 组件包中的 README。
 
 ### PDF 与定位边界
 
@@ -366,16 +356,16 @@ ref = store.register_task(
 
 `ViewerStore` 是单进程内存存储，默认最多 12 条引用、有效期 1800 秒。重启会丢失引用，达到容量或过期后会清理；不适合作为多实例业务的长期结果库。生产系统需要把原始任务、结果及文档所有权放在自身持久化存储中，确保访问任意实例时仍能解析引用。挂载路径改变时，同时修改 `ViewerHandler(endpoint=...)` 与组件 `endpoint`。
 
-## 可运行示例与验证
+## 查看组件示例与测试
 
-普通 HTML + Python 服务示例位于 `adp-viewer-js/examples/python-html/`。安装本 SDK 后，在 `adp-viewer-js` 组件仓库根目录运行下面的命令。
+安装本 SDK 后，在独立的 `adp-viewer-js` 组件源码目录运行以下命令，启动 HTML 查看示例。
 
 ```powershell
 npm ci
 python examples/python-html/server.py --region cn --port 8765
 ```
 
-随后访问 `http://127.0.0.1:8765/`。示例包含应用管理、独立解析、高速应用抽取，以及组件颜色与按钮定制；服务只监听本机，结果使用临时内存存储，不能代替业务登录鉴权。执行真实处理会调用所配置的 ADP 服务。
+打开 `http://127.0.0.1:8765/`。示例将结果保存在内存中，用当前配置的 ADP 账号处理文档。
 
 在本 SDK 仓库根目录运行离线测试。将 `adp-viewer-js` 放在本仓库的同级目录，即可同时运行依赖组件示例的集成测试。
 
@@ -383,8 +373,6 @@ python examples/python-html/server.py --region cn --port 8765
 python -m unittest discover -s tests -v
 ```
 
-## 版本发布与许可
-
-推送版本标签（例如 `v2.0.1`）后，GitHub Actions 会运行测试、按标签版本打包、发布到 PyPI 并创建 GitHub Release。手动运行 Release 工作流可以只验证构建。
+## 许可
 
 本 SDK 采用[来也商业许可](LICENSE)。

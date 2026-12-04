@@ -2,21 +2,17 @@
 
 **English** · [简体中文](README_CN.md)
 
-Use the Python SDK to call the Laiye ADP OpenAPI. Your application can use the SDK directly or expose a same-origin `/adp-sdk` endpoint to display parsing and extraction results with `adp-viewer-js`.
-
-The SDK covers 36 operations across document processing, application management, human review, webhooks, account information, and file uploads. The distribution name on PyPI is `laiye-adp-sdk`.
+Use the Laiye ADP Python SDK to parse documents, extract fields, and manage apps, human reviews, and webhooks.
 
 ## Requirements and installation
 
-Python 3.10 or later is required. The SDK uses only the Python standard library at runtime.
-
-To install the SDK from PyPI, run the following command.
+Requires Python 3.10 or later. The SDK uses the Python standard library.
 
 ```sh
 python -m pip install laiye-adp-sdk
 ```
 
-For development, use `python -m pip install -e .`. Import the installed package as `adp_sdk`.
+Import the package as `adp_sdk`.
 
 ## Configure the API key and region
 
@@ -37,9 +33,7 @@ export ADP_API_KEY="your API key"
 ```python
 from adp_sdk import ADPClient
 
-adp = ADPClient(region="cn", tenant="laiye", timeout=120)
-# For the global region, use ADPClient(region="global").
-# To pass the key explicitly, use ADPClient(api_key="your API key", region="cn").
+adp = ADPClient(region="cn")  # Use "global" for a Global API key.
 ```
 
 | Parameter | Default and behavior |
@@ -50,9 +44,7 @@ adp = ADPClient(region="cn", tenant="laiye", timeout=120)
 | `base_url` | Uses the service host for the selected region. To override it, provide an HTTP(S) origin such as `http://127.0.0.1:8000` without an API path. |
 | `language` | Defaults to `zh-CN` in China and `en-US` in the global region. |
 | `timeout` | Timeout in seconds for a single HTTP request. Defaults to `120`. |
-| `ssl_context`、`opener` | Optional overrides for the standard-library TLS context or HTTP client. |
-
-The client authenticates using the `X-API-KEY` header. Supply the key through the environment or constructor. CLI settings and local credential files are outside the SDK’s credential lookup.
+| `ssl_context`, `opener` | Optional TLS context and HTTP client overrides. |
 
 ## Quick start
 
@@ -163,18 +155,16 @@ if task["data"]["task_state"] == 2:
 ### Manage apps and use other SDK operations
 
 ```python
-# Your application can provide its own app list alongside the viewer.
 apps = adp.applications.list(ai_function=1425, app_type=1, limit=20)
 config = adp.applications.config("YOUR_APP_ID")
 
-# Other independent SDK operations.
 payment = adp.account.payment()
 events = adp.webhooks.events()
 ```
 
 ## Public methods
 
-Apart from the identifier arguments listed below, pass `**payload` and `**query` with their original OpenAPI field names. The caller supplies app IDs and business options. The SDK returns a `dict` containing the original OpenAPI response envelope without adding pricing estimates or defaults.
+Use OpenAPI field names for `**payload` and `**query`. OpenAPI calls return the JSON response as a `dict`.
 
 | Group | Methods | Purpose |
 | --- | --- | --- |
@@ -202,7 +192,7 @@ To upload with `invoke`, call `adp.invoke("uploadDocFlowFile", body={"chunk": "i
 
 ## Responses, usage, and errors
 
-The SDK preserves the business response, including missing usage values. For endpoints that return `data.usage`, read it directly.
+Read document usage from the API response.
 
 ```python
 data = result.get("data")
@@ -216,7 +206,7 @@ if usage is not None:
     print(usage.get("billing_breakdown"))
 ```
 
-Use the scope and units reported by the endpoint. Recorded credits indicate usage so far. The final charge appears on the bill. Preserve missing values if the service omits `usage` or a usage component. Read usage from the original API response saved or returned by your application. Viewer results contain data adapted for display.
+Usage fields are optional. A missing value means the service did not report it. The final charge appears on the bill.
 
 ```python
 from adp_sdk import ADPError
@@ -229,11 +219,11 @@ except ADPError as error:
     # error.response contains the original error response.
 ```
 
-The SDK raises `ADPError` for an HTTP failure or an unsuccessful business `code`. The caller controls retries. After a successful HTTP response and `code`, check `data`, task `status`, and the fields you need before treating the task as complete. Check credentials and region for authentication failures. For insufficient credits, follow the service’s instructions before repeating a billable request.
+HTTP errors and unsuccessful business codes raise `ADPError`. For asynchronous tasks, use the original task ID to query the status. The caller controls retries.
 
 ## Use the SDK with adp-viewer-js
 
-The `adp-viewer-js` browser component sends viewer requests to your application’s same-origin `/adp-sdk` endpoint. The Python `ViewerHandler` resolves a stored result or queries the original task. The browser uses your application’s login session, and the API key stays on the server. Your application can still use the SDK directly to list apps, submit documents, and perform other tasks.
+The browser sends viewer requests to your application’s `/adp-sdk` endpoint using its login session. On the server, `ViewerHandler` resolves a stored result or queries the original ADP task.
 
 ### 1. Create the client and viewer adapter
 
@@ -353,7 +343,7 @@ Serve the `adp-viewer-js` package files as same-origin static assets. This examp
 </script>
 ```
 
-The `adp-viewer-js` package registers the `<adp-document-viewer>` element. It supports continuous page scrolling, navigation between Markdown or fields and their source locations, mouse-wheel zoom, theme colors, toolbar slots, and page navigation methods. For methods, events, CSS variables, and custom buttons, see `adp-viewer-js/README.md`.
+The `adp-viewer-js` component README covers navigation, zoom, events, and toolbar customization.
 
 ### PDF previews and source locations
 
@@ -366,16 +356,16 @@ The `adp-viewer-js` package registers the `<adp-document-viewer>` element. It su
 
 `ViewerStore` keeps up to 12 references in one process by default, with a lifetime of 1,800 seconds. References disappear on restart and are removed on expiry or when capacity is reached. For long-term or multi-instance use, persist the original tasks, results, and document ownership so that every instance can resolve a reference. If you change the mount path, update both `ViewerHandler(endpoint=...)` and the component’s `endpoint`.
 
-## Runnable example and tests
+## Viewer example and tests
 
-The HTML and Python example is in `adp-viewer-js/examples/python-html/`. Install this SDK, then run these commands from the root of the `adp-viewer-js` checkout.
+To run the HTML viewer demo, install this SDK, then run the following commands in the separate `adp-viewer-js` source directory.
 
 ```powershell
 npm ci
 python examples/python-html/server.py --region cn --port 8765
 ```
 
-Open `http://127.0.0.1:8765/`. The example covers app management, standalone parsing, high-speed app extraction, component colors, and custom buttons. It listens on loopback and keeps results in temporary memory. Provide your own authentication for a deployed application. Processing real documents calls the configured ADP service.
+Open `http://127.0.0.1:8765/`. The demo keeps results in memory and uses the configured ADP account to process documents.
 
 Run the offline tests from the SDK repository root. To include integration tests for the viewer example, place an `adp-viewer-js` checkout next to this repository.
 
@@ -383,8 +373,6 @@ Run the offline tests from the SDK repository root. To include integration tests
 python -m unittest discover -s tests -v
 ```
 
-## Releases and license
-
-Push a version tag such as `v2.0.1` to test and build the tagged version, publish it to PyPI, and create a GitHub Release. Run the Release workflow manually to verify a build without publishing.
+## License
 
 This SDK is distributed under the [Laiye Commercial License Agreement](LICENSE).
