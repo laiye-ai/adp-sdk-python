@@ -221,7 +221,7 @@ except ADPError as error:
 
 HTTP errors and unsuccessful business codes raise `ADPError`. For asynchronous tasks, use the original task ID to query the status. The caller controls retries.
 
-## Use the SDK with adp-viewer-js
+## Frontend components
 
 The browser sends viewer requests to your application’s `/adp-sdk` endpoint using its login session. On the server, `ViewerHandler` resolves a stored result or queries the original ADP task.
 
@@ -328,22 +328,38 @@ Use this body for a viewer POST request.
 
 Supported `action` values are `task.status`, `viewer.result`, and `viewer.preview`. The status response has `state: pending | done | error`. A preview response describes the same-origin source file. For asynchronous tasks, poll `task.status` in the application and call `load(ref)` once the state is `done`. The component leaves polling to the application.
 
-### 4. Use the component in HTML
+### 4. Import the components in your frontend
 
-Serve the `adp-viewer-js` package files as same-origin static assets. This example assumes they are mounted at `/adp-viewer-js/` and the processing endpoint has returned a `ref`.
+Install the library in your frontend project using a bundler such as Vite.
+
+```sh
+npm install @laiye-adp/web-components
+```
+
+On the document viewer page, import `document-viewer` and pass the result reference from your backend to `load(ref)`.
 
 ```html
-<script type="module" src="/adp-viewer-js/document-viewer.js"></script>
 <adp-document-viewer id="viewer" endpoint="/adp-sdk"></adp-document-viewer>
 <script type="module">
-  await customElements.whenDefined("adp-document-viewer");
-  const viewer = document.getElementById("viewer");
-  // const {ref} = await yourDocumentProcessingEndpoint();
-  // await viewer.load(ref);
+  import "@laiye-adp/web-components/document-viewer";
+
+  const ref = { kind: "extract", id: "YOUR_VIEWER_REFERENCE_ID" };
+  await document.getElementById("viewer").load(ref);
 </script>
 ```
 
-The `adp-viewer-js` component README covers navigation, zoom, events, and toolbar customization.
+On the review page, import `collaboration-review` and pass the collaboration task ID to `load(taskId)`.
+
+```html
+<adp-collaboration-review id="review" endpoint="/adp-sdk" transport="sdk"></adp-collaboration-review>
+<script type="module">
+  import "@laiye-adp/web-components/collaboration-review";
+
+  await document.getElementById("review").load("YOUR_COLLABORATION_TASK_ID");
+</script>
+```
+
+For navigation, zoom, toolbars, and events, see the [component documentation](https://www.npmjs.com/package/@laiye-adp/web-components).
 
 ### PDF previews and source locations
 
@@ -358,7 +374,7 @@ The `adp-viewer-js` component README covers navigation, zoom, events, and toolba
 
 ## Viewer example and tests
 
-To run the HTML viewer demo, install this SDK, then run the following commands in the separate `adp-viewer-js` source directory.
+To run the HTML viewer demo, install this SDK and run the following commands from the root of the [frontend component repository](https://github.com/laiye-ai/adp-web-components).
 
 ```powershell
 npm ci
@@ -367,7 +383,7 @@ python examples/python-html/server.py --region cn --port 8765
 
 Open `http://127.0.0.1:8765/`. The demo keeps results in memory and uses the configured ADP account to process documents.
 
-Run the offline tests from the SDK repository root. To include integration tests for the viewer example, place an `adp-viewer-js` checkout next to this repository.
+Run the offline tests from the SDK repository root. To include the demo integration tests, check out the component repository at `../adp-viewer-js/`.
 
 ```sh
 python -m unittest discover -s tests -v

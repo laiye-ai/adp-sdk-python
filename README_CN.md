@@ -221,7 +221,7 @@ except ADPError as error:
 
 HTTP 错误或业务失败会抛出 `ADPError`。异步任务应使用原任务 ID 查询状态，由调用方控制重试。
 
-## 与 adp-viewer-js 搭配使用
+## 前端组件接入
 
 浏览器使用业务系统的登录会话访问同源 `/adp-sdk`。服务端的 `ViewerHandler` 读取已保存的结果或查询原 ADP 任务。
 
@@ -328,22 +328,38 @@ ref = store.register_task(
 
 `action` 支持 `task.status`、`viewer.result`、`viewer.preview`。`task.status` 返回 `state: pending | done | error`；`viewer.preview` 返回原文件同源预览描述。需要等待异步任务时，业务页面先查询 `task.status`，确认 `done` 后调用组件 `load(ref)`；组件的 `load` 本身不会自动轮询。
 
-### 4. 普通 HTML 接入
+### 4. 在前端按需导入组件
 
-将 `adp-viewer-js` 包文件作为业务服务的同源静态资源发布。下面假定资源挂载在 `/adp-viewer-js/`，业务接口已经返回 `ref`。
+在使用打包工具的前端项目中安装组件库，例如使用 Vite 的项目。
+
+```sh
+npm install @laiye-adp/web-components
+```
+
+文档查看页面导入 `document-viewer`，将业务服务返回的查看引用传给 `load(ref)`。
 
 ```html
-<script type="module" src="/adp-viewer-js/document-viewer.js"></script>
 <adp-document-viewer id="viewer" endpoint="/adp-sdk"></adp-document-viewer>
 <script type="module">
-  await customElements.whenDefined("adp-document-viewer");
-  const viewer = document.getElementById("viewer");
-  // const {ref} = await 你的文档处理接口();
-  // await viewer.load(ref);
+  import "@laiye-adp/web-components/document-viewer";
+
+  const ref = { kind: "extract", id: "YOUR_VIEWER_REFERENCE_ID" };
+  await document.getElementById("viewer").load(ref);
 </script>
 ```
 
-翻页、缩放、事件和工具栏定制见 `adp-viewer-js` 组件包中的 README。
+协同审核页面导入 `collaboration-review`，将协同任务 ID 传给 `load(taskId)`。
+
+```html
+<adp-collaboration-review id="review" endpoint="/adp-sdk" transport="sdk"></adp-collaboration-review>
+<script type="module">
+  import "@laiye-adp/web-components/collaboration-review";
+
+  await document.getElementById("review").load("YOUR_COLLABORATION_TASK_ID");
+</script>
+```
+
+翻页、缩放、工具栏和事件见[组件文档](https://www.npmjs.com/package/@laiye-adp/web-components)。
 
 ### PDF 与定位边界
 
@@ -358,7 +374,7 @@ ref = store.register_task(
 
 ## 查看组件示例与测试
 
-安装本 SDK 后，在独立的 `adp-viewer-js` 组件源码目录运行以下命令，启动 HTML 查看示例。
+安装本 SDK 后，在[前端组件仓库](https://github.com/laiye-ai/adp-web-components)的根目录运行以下命令，启动 HTML 查看示例。
 
 ```powershell
 npm ci
@@ -367,7 +383,7 @@ python examples/python-html/server.py --region cn --port 8765
 
 打开 `http://127.0.0.1:8765/`。示例将结果保存在内存中，用当前配置的 ADP 账号处理文档。
 
-在本 SDK 仓库根目录运行离线测试。将 `adp-viewer-js` 放在本仓库的同级目录，即可同时运行依赖组件示例的集成测试。
+在本 SDK 仓库根目录运行离线测试。要同时运行示例集成测试，请将组件仓库检出到 `../adp-viewer-js/`。
 
 ```sh
 python -m unittest discover -s tests -v
