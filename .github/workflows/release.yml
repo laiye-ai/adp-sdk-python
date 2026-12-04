@@ -1,0 +1,117 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]*', '[0-9]*']
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: pypi-release
+  queue: max
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || (github.event.created && !github.event.deleted)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build twine tomlkit packaging
+      - name: Set distribution version
+        if: github.event_name == 'push'
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          from packaging.version import Version
+          import tomlkit
+          version = Version(os.environ["GITHUB_REF_NAME"].removeprefix("v"))
+          if version.local:
+              raise SystemExit("PyPI requires a public version without a local suffix")
+          path = Path("pyproject.toml")
+          project = tomlkit.loads(path.read_text())
+          project["project"]["version"] = str(version)
+          path.write_text(tomlkit.dumps(project))
+      - name: Build and test the distributions
+        run: |
+          export SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
+          python -m build
+          python -m twine check --strict dist/*
+          python -m pip install --no-deps dist/*.whl
+          python -I -c "from adp_sdk import ADPClient"
+          python -m unittest discover -s tests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distributions
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distributions
+          path: dist/
+      - name: Check for already published files
+        id: check
+        shell: python
+        run: |
+          import hashlib
+          import json
+          import os
+          import zipfile
+          from pathlib import Path
+          from email.parser import BytesParser
+          from urllib.error import HTTPError
+          from urllib.request import urlopen
+          folder = Path("dist")
+          wheel, = folder.glob("*.whl")
+          with zipfile.ZipFile(wheel) as archive:
+              metadata, = (n for n in archive.namelist() if n.endswith(".dist-info/METADATA"))
+              version = BytesParser().parsebytes(archive.read(metadata))["Version"]
+          try:
+              with urlopen(f"https://pypi.org/pypi/laiye-adp-sdk/{version}/json", timeout=30) as response:
+                  published = {f["filename"]: f["digests"]["sha256"] for f in json.load(response)["urls"]}
+          except HTTPError as error:
+              if error.code != 404:
+                  raise
+              published = {}
+          for file in folder.iterdir():
+              if file.name in published:
+                  if hashlib.sha256(file.read_bytes()).hexdigest() != published[file.name]:
+                      raise SystemExit(f"Published file differs: {file.name}")
+                  file.unlink()
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"upload={'true' if any(folder.iterdir()) else 'false'}", file=output)
+      - name: Publish to PyPI
+        if: steps.check.outputs.upload == 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+  release:
+    if: github.event_name == 'push'
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then exit 0; fi
+          options=(--verify-tag --generate-notes --title "$GITHUB_REF_NAME")
+          if [[ "$GITHUB_REF_NAME" == *-* || "$GITHUB_REF_NAME" =~ (a|b|rc)[0-9]+$ ]]; then options+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "${options[@]}"

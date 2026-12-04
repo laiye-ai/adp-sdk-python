@@ -4,16 +4,16 @@
 
 使用 Python 调用 ADP OpenAPI，并将解析、抽取结果接入 `adp-viewer-js` 查看组件。业务代码可以独立使用 SDK；需要可视化时，再把同一个客户端接到 `/adp-sdk` 查看接口。
 
-当前封装 36 个操作，覆盖文档处理、应用管理、人机协同、Webhook、账号查询和文件上传。本包尚未发布到公共包仓库，以下使用源码安装。
+当前封装 36 个操作，覆盖文档处理、应用管理、人机协同、Webhook、账号查询和文件上传。PyPI 包名为 `laiye-adp-sdk`。
 
 ## 环境与安装
 
 需要 Python 3.10 或更高版本。SDK 运行时使用 Python 标准库，无第三方运行依赖。
 
-在本仓库根目录执行：
+从 PyPI 安装 SDK。
 
 ```sh
-python -m pip install .
+python -m pip install laiye-adp-sdk
 ```
 
 开发时可使用 `python -m pip install -e .`。安装后的导入名为 `adp_sdk`。
@@ -382,3 +382,9 @@ python examples/python-html/server.py --region cn --port 8765
 ```sh
 python -m unittest discover -s tests -v
 ```
+
+## 版本发布与许可
+
+推送版本标签（例如 `v2.0.1`）后，GitHub Actions 会运行测试、按标签版本打包、发布到 PyPI 并创建 GitHub Release。手动运行 Release 工作流可以只验证构建。
+
+本 SDK 采用[来也商业许可](LICENSE)。

@@ -1,13 +1,19 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "laiye-adp-sdk"
-version = "0.1.0"
+version = "2.0.0"
 description = "Python client for the Laiye ADP OpenAPI"
 requires-python = ">=3.10"
 readme = "README.md"
+license = "LicenseRef-Laiye-Commercial"
+license-files = ["LICENSE"]
+
+[project.urls]
+Homepage = "https://adp.laiye.com/"
+Repository = "https://github.com/laiye-ai/adp-sdk-python"
 
 [tool.setuptools.packages.find]
 where = ["src"]

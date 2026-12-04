@@ -4,16 +4,16 @@
 
 Use the Python SDK to call the Laiye ADP OpenAPI. Your application can use the SDK directly or expose a same-origin `/adp-sdk` endpoint to display parsing and extraction results with `adp-viewer-js`.
 
-The SDK covers 36 operations across document processing, application management, human review, webhooks, account information, and file uploads. Install this package from source as described below.
+The SDK covers 36 operations across document processing, application management, human review, webhooks, account information, and file uploads. The distribution name on PyPI is `laiye-adp-sdk`.
 
 ## Requirements and installation
 
 Python 3.10 or later is required. The SDK uses only the Python standard library at runtime.
 
-From the root of this repository, run the following command.
+To install the SDK from PyPI, run the following command.
 
 ```sh
-python -m pip install .
+python -m pip install laiye-adp-sdk
 ```
 
 For development, use `python -m pip install -e .`. Import the installed package as `adp_sdk`.
@@ -382,3 +382,9 @@ Run the offline tests from the SDK repository root. To include integration tests
 ```sh
 python -m unittest discover -s tests -v
 ```
+
+## Releases and license
+
+Push a version tag such as `v2.0.1` to test and build the tagged version, publish it to PyPI, and create a GitHub Release. Run the Release workflow manually to verify a build without publishing.
+
+This SDK is distributed under the [Laiye Commercial License Agreement](LICENSE).
