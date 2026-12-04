@@ -5,7 +5,10 @@ from pathlib import Path
 from types import SimpleNamespace
 
 
-EXAMPLE = Path(__file__).resolve().parents[2] / "adp-viewer-js" / "examples" / "python-html" / "server.py"
+VIEWER_DIR = Path(__file__).resolve().parents[2] / "adp-viewer-js"
+if not VIEWER_DIR.exists():
+    raise unittest.SkipTest("The demo integration tests require the sibling adp-viewer-js checkout.")
+EXAMPLE = VIEWER_DIR / "examples" / "python-html" / "server.py"
 spec = importlib.util.spec_from_file_location("adp_review_demo_server", EXAMPLE)
 demo = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(demo)

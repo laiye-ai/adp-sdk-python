@@ -1,6 +1,6 @@
 # ADP Python SDK
 
-使用 Python 调用 ADP OpenAPI，并将解析、抽取结果接入 [adp-viewer-js 查看组件](../adp-viewer-js/README.md)。业务代码可以独立使用 SDK；需要可视化时，再把同一个客户端接到 `/adp-sdk` 查看接口。
+使用 Python 调用 ADP OpenAPI，并将解析、抽取结果接入 `adp-viewer-js` 查看组件。业务代码可以独立使用 SDK；需要可视化时，再把同一个客户端接到 `/adp-sdk` 查看接口。
 
 当前封装 36 个操作，覆盖文档处理、应用管理、人机协同、Webhook、账号查询和文件上传。本包尚未发布到公共包仓库，以下使用源码安装。
 
@@ -11,10 +11,10 @@
 在本仓库根目录执行：
 
 ```sh
-python -m pip install ./adp-sdk/python
+python -m pip install .
 ```
 
-开发时可使用 `python -m pip install -e ./adp-sdk/python`。安装后的导入名为 `adp_sdk`。
+开发时可使用 `python -m pip install -e .`。安装后的导入名为 `adp_sdk`。
 
 ## 配置 API Key 与区域
 
@@ -194,7 +194,7 @@ events = adp.webhooks.events()
 | 客户端 | `invoke(operation, *, body=None, query=None, task_id=None)` | 通过本包操作清单中的 OpenAPI `operationId` 调用接口 |
 | 客户端 | `download_preview(url, *, max_bytes=25 * 1024 * 1024)` | 服务端读取当前 ADP 服务返回的受保护 PNG/JPEG 预览，返回字节 |
 
-参数和响应字段参考[公开 OpenAPI](../../api-reference/adp-api.yaml)。`invoke` 只支持本包操作清单中的接口；它不是任意 URL 请求器。
+参数和响应字段参考[公开 OpenAPI](https://adp-doc.laiye.com/api-reference/adp-api.yaml)。`invoke` 只支持本包操作清单中的接口；它不是任意 URL 请求器。
 
 通过 `invoke` 上传时，使用 `adp.invoke("uploadDocFlowFile", body={"chunk": "invoice.pdf"})`。`chunk` 为本地文件路径。
 
@@ -351,7 +351,7 @@ ref = store.register_task(
 </script>
 ```
 
-`adp-viewer-js` 是前端包名，注册的 HTML 元素是 `<adp-document-viewer>`。组件支持分页连续阅读、Markdown 与字段双向定位、滚轮缩放、主题颜色、工具栏插槽和公开翻页方法。完整方法、事件、颜色变量和自定义按钮示例见[前端 README](../adp-viewer-js/README.md)。
+`adp-viewer-js` 是前端包名，注册的 HTML 元素是 `<adp-document-viewer>`。组件支持分页连续阅读、Markdown 与字段双向定位、滚轮缩放、主题颜色、工具栏插槽和公开翻页方法。完整方法、事件、颜色变量和自定义按钮示例见 `adp-viewer-js/README.md`。
 
 ### PDF 与定位边界
 
@@ -366,17 +366,17 @@ ref = store.register_task(
 
 ## 可运行示例与验证
 
-普通 HTML + Python 服务示例位于 [adp-viewer-js/examples/python-html](../adp-viewer-js/examples/python-html/)。从本仓库根目录执行：
+普通 HTML + Python 服务示例位于 `adp-viewer-js/examples/python-html/`。安装本 SDK 后，在 `adp-viewer-js` 组件仓库根目录运行下面的命令。
 
 ```powershell
-npm --prefix adp-sdk/adp-viewer-js ci
-python adp-sdk/adp-viewer-js/examples/python-html/server.py --region cn --port 8765
+npm ci
+python examples/python-html/server.py --region cn --port 8765
 ```
 
 随后访问 `http://127.0.0.1:8765/`。示例包含应用管理、独立解析、高速应用抽取，以及组件颜色与按钮定制；服务只监听本机，结果使用临时内存存储，不能代替业务登录鉴权。执行真实处理会调用所配置的 ADP 服务。
 
-离线查看适配测试：
+在本 SDK 仓库根目录运行离线测试。将 `adp-viewer-js` 放在本仓库的同级目录，即可同时运行依赖组件示例的集成测试。
 
 ```sh
-python -m unittest discover -s adp-sdk/python/tests -v
+python -m unittest discover -s tests -v
 ```

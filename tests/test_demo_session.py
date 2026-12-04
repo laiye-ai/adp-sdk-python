@@ -11,7 +11,10 @@ from urllib.request import HTTPCookieProcessor, ProxyHandler, Request, build_ope
 from unittest.mock import patch
 
 
-EXAMPLE = Path(__file__).resolve().parents[2] / "adp-viewer-js" / "examples" / "python-html" / "server.py"
+VIEWER_DIR = Path(__file__).resolve().parents[2] / "adp-viewer-js"
+if not VIEWER_DIR.exists():
+    raise unittest.SkipTest("The demo integration tests require the sibling adp-viewer-js checkout.")
+EXAMPLE = VIEWER_DIR / "examples" / "python-html" / "server.py"
 spec = importlib.util.spec_from_file_location("adp_demo_sessions", EXAMPLE)
 demo = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(demo)
