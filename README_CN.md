@@ -378,12 +378,12 @@ npm install @laiye-adp/web-components
 
 ```powershell
 npm ci
-python examples/python-html/server.py --region cn --port 8765
+python examples/python-html/server.py --region cn --port 18767
 ```
 
-打开 `http://127.0.0.1:8765/`。示例将结果保存在内存中，用当前配置的 ADP 账号处理文档。
+打开 `http://127.0.0.1:18767/`。示例将结果保存在内存中，用当前配置的 ADP 账号处理文档。
 
-在本 SDK 仓库根目录运行离线测试。要同时运行示例集成测试，请将组件仓库检出到 `../adp-viewer-js/`。
+在本 SDK 仓库根目录运行离线测试。要同时运行示例集成测试，请将组件仓库检出到 `../adp-web-components/`。
 
 ```sh
 python -m unittest discover -s tests -v

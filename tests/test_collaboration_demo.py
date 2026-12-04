@@ -5,9 +5,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 
-VIEWER_DIR = Path(__file__).resolve().parents[2] / "adp-viewer-js"
+VIEWER_DIR = Path(__file__).resolve().parents[2] / "adp-web-components"
 if not VIEWER_DIR.exists():
-    raise unittest.SkipTest("The demo integration tests require the sibling adp-viewer-js checkout.")
+    raise unittest.SkipTest("The demo integration tests require the sibling adp-web-components checkout.")
 EXAMPLE = VIEWER_DIR / "examples" / "python-html" / "server.py"
 spec = importlib.util.spec_from_file_location("adp_review_demo_server", EXAMPLE)
 demo = importlib.util.module_from_spec(spec)

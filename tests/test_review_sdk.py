@@ -206,9 +206,9 @@ class ReviewProtocolTests(unittest.TestCase):
             no_permission.handle({"version": 1, "action": "review.get", "ref": self.ref}, owner="alice")
 
     def test_example_http_sdk_actions_and_resources(self):
-        viewer_dir = Path(__file__).resolve().parents[2] / "adp-viewer-js"
+        viewer_dir = Path(__file__).resolve().parents[2] / "adp-web-components"
         if not viewer_dir.exists():
-            self.skipTest("The demo integration tests require the sibling adp-viewer-js checkout.")
+            self.skipTest("The demo integration tests require the sibling adp-web-components checkout.")
         path = viewer_dir / "examples" / "python-html" / "server.py"
         spec = importlib.util.spec_from_file_location("adp_demo_review_sdk", path)
         demo = importlib.util.module_from_spec(spec)

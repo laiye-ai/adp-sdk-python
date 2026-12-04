@@ -378,12 +378,12 @@ To run the HTML viewer demo, install this SDK and run the following commands fro
 
 ```powershell
 npm ci
-python examples/python-html/server.py --region cn --port 8765
+python examples/python-html/server.py --region cn --port 18767
 ```
 
-Open `http://127.0.0.1:8765/`. The demo keeps results in memory and uses the configured ADP account to process documents.
+Open `http://127.0.0.1:18767/`. The demo keeps results in memory and uses the configured ADP account to process documents.
 
-Run the offline tests from the SDK repository root. To include the demo integration tests, check out the component repository at `../adp-viewer-js/`.
+Run the offline tests from the SDK repository root. To include the demo integration tests, check out the component repository at `../adp-web-components/`.
 
 ```sh
 python -m unittest discover -s tests -v
