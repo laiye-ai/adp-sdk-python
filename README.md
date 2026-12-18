@@ -11,6 +11,8 @@ To support workloads of varying scales, ADP SDK offers both synchronous and asyn
 
 From individual document processing API calls to fully integrated intelligent document processing solutions, ADP SDK helps enterprises reduce development effort, simplify system integration, and accelerate the adoption of intelligent document processing across business scenarios.
 
+[Installation](#requirements-and-installation) · [Quick start](#quick-start) · [Method reference](#public-methods) · [Frontend components](#frontend-components)
+
 ## Requirements and installation
 
 Requires Python 3.10 or later. The SDK uses the Python standard library.
