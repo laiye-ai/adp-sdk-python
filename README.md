@@ -2,7 +2,14 @@
 
 **English** · [简体中文](README_CN.md)
 
-Use the Laiye ADP Python SDK to parse documents, extract fields, and manage apps, human reviews, and webhooks.
+## What is ADP SDK?
+Laiye ADP SDK is a developer toolkit that enables enterprises to seamlessly integrate ADP’s document understanding, information extraction, and human-in-the-loop capabilities into existing business systems and AI agent applications.
+
+ADP SDK provides backend libraries for Python, Java, and Node.js, along with ready-to-use frontend components. It covers core capabilities including file upload, document parsing, information extraction, document classification, application management, and human-in-the-loop review. Through intuitive and consistent APIs, developers can invoke extraction applications configured on the ADP platform or define custom extraction fields directly in code to accommodate diverse business requirements.
+
+To support workloads of varying scales, ADP SDK offers both synchronous and asynchronous processing, giving developers the flexibility to design workflows around their business needs. With built-in frontend components for document extraction, parsing, and human review, developers can embed document previews, source highlighting, result visualization, and manual verification directly into existing business systems, allowing users to review and validate documents within familiar interfaces.
+
+From individual document processing API calls to fully integrated intelligent document processing solutions, ADP SDK helps enterprises reduce development effort, simplify system integration, and accelerate the adoption of intelligent document processing across business scenarios.
 
 ## Requirements and installation
 
