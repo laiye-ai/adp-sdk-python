@@ -9,7 +9,7 @@ description = "Python client for the Laiye ADP OpenAPI"
 requires-python = ">=3.10"
 readme = "README.md"
 license = "LicenseRef-Laiye-Commercial"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "LICENSE.docx"]
 
 [project.urls]
 Homepage = "https://adp.laiye.com/"
